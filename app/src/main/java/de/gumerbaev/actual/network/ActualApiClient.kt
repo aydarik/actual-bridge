@@ -34,10 +34,11 @@ object ActualApiClient {
     suspend fun sendTransaction(
         serverUrl: String,
         apiToken: String?,
-        transaction: ActualTransaction
+        transaction: ActualTransaction,
+        customHeaders: String? = null
     ): ApiResult = withContext(Dispatchers.IO) {
         val jsonPayload = transaction.toJson()
-        return@withContext postJson(serverUrl, apiToken, jsonPayload)
+        return@withContext postJson(serverUrl, apiToken, jsonPayload, customHeaders)
     }
 
     /**
@@ -45,7 +46,8 @@ object ActualApiClient {
      */
     suspend fun testConnection(
         serverUrl: String,
-        apiToken: String?
+        apiToken: String?,
+        customHeaders: String? = null
     ): ApiResult = withContext(Dispatchers.IO) {
         val testTransaction = ActualTransaction(
             account = "Test Account",
@@ -54,13 +56,14 @@ object ActualApiClient {
             type = ActualTransaction.TYPE_PAYMENT,
             date = ActualTransaction.todayFormatted()
         )
-        return@withContext postJson(serverUrl, apiToken, testTransaction.toJson())
+        return@withContext postJson(serverUrl, apiToken, testTransaction.toJson(), customHeaders)
     }
 
     private fun postJson(
         serverUrl: String,
         apiToken: String?,
-        json: String
+        json: String,
+        customHeaders: String? = null
     ): ApiResult {
         if (serverUrl.isBlank()) {
             return ApiResult(false, error = UiText.res(R.string.err_server_url_empty))
@@ -80,6 +83,14 @@ object ActualApiClient {
             } else {
                 requestBuilder.addHeader("Authorization", "Bearer $token")
                 requestBuilder.addHeader("x-api-key", token)
+            }
+        }
+
+        parseHeaders(customHeaders).forEach { (name, value) ->
+            try {
+                requestBuilder.header(name, value)
+            } catch (_: IllegalArgumentException) {
+                return ApiResult(false, error = UiText.Raw("Invalid custom header: $name"))
             }
         }
 
@@ -104,4 +115,14 @@ object ActualApiClient {
             )
         }
     }
+
+    /** Parses "Name: Value" lines into header pairs; blank or malformed lines are skipped. */
+    fun parseHeaders(raw: String?): List<Pair<String, String>> =
+        raw.orEmpty().lines().mapNotNull { line ->
+            val idx = line.indexOf(':')
+            if (idx <= 0) return@mapNotNull null
+            val name = line.substring(0, idx).trim()
+            val value = line.substring(idx + 1).trim()
+            if (name.isEmpty()) null else name to value
+        }
 }

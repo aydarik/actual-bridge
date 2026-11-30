@@ -55,7 +55,8 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 CoroutineScope(Dispatchers.IO).launch {
                     val serverUrl = prefs.serverUrl
                     val apiToken = prefs.apiToken
-                    val rawResult = ActualApiClient.sendTransaction(serverUrl, apiToken, transaction)
+                    val customHeaders = prefs.customHeaders
+                    val rawResult = ActualApiClient.sendTransaction(serverUrl, apiToken, transaction, customHeaders)
                     val result = LocalNetworkHelper.enrichErrorIfLocalNetworkBlocked(context, serverUrl, rawResult)
 
                     withContext(Dispatchers.Main) {
