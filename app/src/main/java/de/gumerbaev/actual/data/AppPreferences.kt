@@ -23,6 +23,7 @@ class AppPreferences(private val context: Context) {
         private const val KEY_ATTACH_LOCATION = "attach_location"
         private const val KEY_AUTO_POPUP = "auto_popup"
         private const val KEY_AUTO_SEND = "auto_send"
+        private const val KEY_CUSTOM_HEADERS = "custom_headers"
         private const val KEY_DISMISS_ORIGINAL_NOTIFICATION = "dismiss_original_notification"
         private const val KEY_PARSING_RULES = "parsing_rules"
         private const val KEY_TRANSACTION_HISTORY = "transaction_history"
@@ -40,6 +41,11 @@ class AppPreferences(private val context: Context) {
     var apiToken: String
         get() = prefs.getString(KEY_API_TOKEN, "") ?: ""
         set(value) = prefs.edit { putString(KEY_API_TOKEN, value.trim()) }
+
+    /** Custom HTTP headers, one "Name: Value" per line. */
+    var customHeaders: String
+        get() = prefs.getString(KEY_CUSTOM_HEADERS, "") ?: ""
+        set(value) = prefs.edit { putString(KEY_CUSTOM_HEADERS, value.trim()) }
 
     var attachLocation: Boolean
         get() = prefs.getBoolean(KEY_ATTACH_LOCATION, false)
@@ -160,6 +166,7 @@ class AppPreferences(private val context: Context) {
     fun restoreSettings(backup: AppSettingsBackup) {
         serverUrl = backup.serverUrl
         apiToken = backup.apiToken
+        customHeaders = backup.customHeaders
         attachLocation = backup.attachLocation
         autoPopup = backup.autoPopup
         autoSend = backup.autoSend

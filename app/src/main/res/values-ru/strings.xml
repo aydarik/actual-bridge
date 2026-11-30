@@ -14,6 +14,8 @@
     <string name="settings_server_desc">Адрес для POST-запросов с разобранными транзакциями</string>
     <string name="settings_server_url">URL сервера</string>
     <string name="settings_server_url_helper">напр. https://actualtap.example.com/transaction</string>
+    <string name="settings_custom_headers">Свои HTTP-заголовки</string>
+    <string name="settings_custom_headers_helper">По одному в строке, напр. CF-Access-Client-Id: abc</string>
     <string name="settings_api_token">API-ключ / токен</string>
     <string name="settings_test_connection">Проверить соединение</string>
     <string name="settings_language_header">ЯЗЫК</string>

@@ -389,7 +389,8 @@ class ConfirmTransactionActivity : AppCompatActivity() {
     private suspend fun executeSendTransaction(finalTx: ActualTransaction) {
         val serverUrl = prefs.serverUrl
         val apiToken = prefs.apiToken
-        val rawResult = ActualApiClient.sendTransaction(serverUrl, apiToken, finalTx)
+        val customHeaders = prefs.customHeaders
+        val rawResult = ActualApiClient.sendTransaction(serverUrl, apiToken, finalTx, customHeaders)
         val result = LocalNetworkHelper.enrichErrorIfLocalNetworkBlocked(
             this@ConfirmTransactionActivity,
             serverUrl,

@@ -54,7 +54,7 @@ class SettingsFragment : Fragment() {
     private var pendingBackupData: BackupData? = null
     private var localNetworkHadRationaleBeforeRequest = false
     private var localNetworkRequestFromButton = false
-    private var pendingTestConnection: Pair<String, String>? = null
+    private var pendingTestConnection: Triple<String, String, String>? = null
 
     private val requestLocalNetworkPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -74,11 +74,11 @@ class SettingsFragment : Fragment() {
         if (isGranted) {
             Toast.makeText(requireContext(), R.string.local_network_permission_granted, Toast.LENGTH_SHORT).show()
             if (pending != null) {
-                executeTestConnection(pending.first, pending.second)
+                executeTestConnection(pending.first, pending.second, pending.third)
             }
         } else if (pending != null) {
             // Still proceed so VPN users who intentionally decline LAN access are not blocked.
-            executeTestConnection(pending.first, pending.second)
+            executeTestConnection(pending.first, pending.second, pending.third)
         } else if (fromButton) {
             val hasRationaleAfter = LocalNetworkHelper.isPermissionRequired() &&
                 shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_LOCAL_NETWORK)
@@ -167,6 +167,7 @@ class SettingsFragment : Fragment() {
         // Action Buttons
         binding.etServerUrl.doAfterTextChanged { resetTestConnectionButton() }
         binding.etApiToken.doAfterTextChanged { resetTestConnectionButton() }
+        binding.etCustomHeaders.doAfterTextChanged { resetTestConnectionButton() }
 
         binding.btnTestConnection.setOnClickListener {
             if (_binding == null) return@setOnClickListener
@@ -175,6 +176,7 @@ class SettingsFragment : Fragment() {
             binding.btnTestConnection.text = getString(R.string.settings_testing_connection)
             val url = binding.etServerUrl.text?.toString()?.trim() ?: ""
             val token = binding.etApiToken.text?.toString()?.trim() ?: ""
+            val customHeaders = binding.etCustomHeaders.text?.toString() ?: ""
 
             viewLifecycleOwner.lifecycleScope.launch {
                 val currentCtx = context ?: return@launch
@@ -185,14 +187,14 @@ class SettingsFragment : Fragment() {
                 ) {
                     if (_binding == null || !isAdded) return@launch
                     mainActivity.prefs.localNetworkPermissionPrompted = true
-                    pendingTestConnection = url to token
+                    pendingTestConnection = Triple(url, token, customHeaders)
                     localNetworkRequestFromButton = false
                     localNetworkHadRationaleBeforeRequest =
                         shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_LOCAL_NETWORK)
                     requestLocalNetworkPermissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
                 } else {
                     if (_binding == null) return@launch
-                    executeTestConnection(url, token)
+                    executeTestConnection(url, token, customHeaders)
                 }
             }
         }
@@ -278,9 +280,9 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    private fun executeTestConnection(url: String, token: String) {
+    private fun executeTestConnection(url: String, token: String, customHeaders: String) {
         if (_binding == null) return
-        mainActivity.testConnection(url, token) { result ->
+        mainActivity.testConnection(url, token, customHeaders) { result ->
             if (_binding == null) return@testConnection
             val currentCtx = context ?: return@testConnection
             binding.btnTestConnection.isEnabled = true
@@ -386,6 +388,7 @@ class SettingsFragment : Fragment() {
         val prefs = mainActivity.prefs
         binding.etServerUrl.setText(prefs.serverUrl)
         binding.etApiToken.setText(prefs.apiToken)
+        binding.etCustomHeaders.setText(prefs.customHeaders)
         binding.switchAutoCheckUpdates.isChecked = prefs.autoCheckUpdates
         binding.tvAppVersion.text = getString(R.string.settings_app_version, BuildConfig.VERSION_NAME)
         resetTestConnectionButton()
@@ -661,10 +664,12 @@ class SettingsFragment : Fragment() {
         if (_binding != null) {
             val url = binding.etServerUrl.text?.toString()?.trim() ?: ""
             val token = binding.etApiToken.text?.toString()?.trim() ?: ""
+            val customHeaders = binding.etCustomHeaders.text?.toString() ?: ""
             if (url.isNotEmpty()) {
                 mainActivity.prefs.serverUrl = url
             }
             mainActivity.prefs.apiToken = token
+            mainActivity.prefs.customHeaders = customHeaders
         }
     }
 

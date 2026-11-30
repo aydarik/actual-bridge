@@ -14,6 +14,8 @@
     <string name="settings_server_desc">Ziel für POST-Anfragen mit erkannten Transaktionen</string>
     <string name="settings_server_url">Server-Endpunkt-URL</string>
     <string name="settings_server_url_helper">z. B. https://actualtap.example.com/transaction</string>
+    <string name="settings_custom_headers">Eigene HTTP-Header</string>
+    <string name="settings_custom_headers_helper">Einer pro Zeile, z. B. CF-Access-Client-Id: abc</string>
     <string name="settings_api_token">API-Schlüssel / Token</string>
     <string name="settings_test_connection">Verbindung testen</string>
     <string name="settings_language_header">SPRACHE</string>

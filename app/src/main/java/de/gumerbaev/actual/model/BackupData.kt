@@ -34,6 +34,9 @@ data class AppSettingsBackup(
     @SerializedName("apiToken")
     val apiToken: String = "",
 
+    @SerializedName("customHeaders")
+    val customHeaders: String = "",
+
     @SerializedName("attachLocation")
     val attachLocation: Boolean = false,
 

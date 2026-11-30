@@ -38,6 +38,7 @@ class BackupManager(
         return createBackupData(
             serverUrl = currentPrefs.serverUrl,
             apiToken = currentPrefs.apiToken,
+            customHeaders = currentPrefs.customHeaders,
             attachLocation = currentPrefs.attachLocation,
             autoPopup = currentPrefs.autoPopup,
             autoSend = currentPrefs.autoSend,
@@ -63,7 +64,8 @@ class BackupManager(
         includeSettings: Boolean,
         includeTransactions: Boolean,
         appVersion: String,
-        autoCheckUpdates: Boolean = true
+        autoCheckUpdates: Boolean = true,
+        customHeaders: String = ""
     ): BackupData {
         if (!includeSettings && !includeTransactions) {
             throw IllegalArgumentException("At least one item (settings or transactions) must be selected")
@@ -73,6 +75,7 @@ class BackupManager(
             AppSettingsBackup(
                 serverUrl = serverUrl,
                 apiToken = apiToken,
+                customHeaders = customHeaders,
                 attachLocation = attachLocation,
                 autoPopup = autoPopup,
                 autoSend = autoSend,

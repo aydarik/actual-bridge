@@ -216,12 +216,13 @@ class MainActivity : AppCompatActivity() {
         requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    fun testConnection(serverUrl: String, apiToken: String, onResult: (ActualApiClient.ApiResult) -> Unit) {
+    fun testConnection(serverUrl: String, apiToken: String, customHeaders: String, onResult: (ActualApiClient.ApiResult) -> Unit) {
         prefs.serverUrl = serverUrl
         prefs.apiToken = apiToken
+        prefs.customHeaders = customHeaders
 
         lifecycleScope.launch {
-            val rawResult = ActualApiClient.testConnection(prefs.serverUrl, prefs.apiToken)
+            val rawResult = ActualApiClient.testConnection(prefs.serverUrl, prefs.apiToken, prefs.customHeaders)
             val result = LocalNetworkHelper.enrichErrorIfLocalNetworkBlocked(
                 this@MainActivity,
                 prefs.serverUrl,
